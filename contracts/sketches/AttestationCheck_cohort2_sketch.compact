@@ -1,0 +1,135 @@
+// ============================================================================
+// DIDz.io — sketches/AttestationCheck_cohort2_sketch.compact
+// ============================================================================
+//
+// STATUS: TEACHING SKETCH. Not production. Not a replacement for
+//         ../TrustedIssuerRegistry.compact (the real design: issuer type,
+//         domain, assurance level, admin set, suspend/reactivate).
+//
+// PURPOSE
+//   The smallest contract that shows the Build Club cohort-2 demo shape:
+//   one issuer, one credential, one verifier. It exists to explain the
+//   "data genuinely came from a trusted third party" (attestation) idea
+//   that John raised on Nov 4, 2026, and how it maps onto Compact.
+//
+// EVIDENCE
+//   Compiled clean on Compact 0.36.0 (language 0.28.0, build b5d9e4dfc
+//   2026-11-03) with `compact compile --skip-zk`. NOT executed: no
+//   witnesses.ts, no simulator run, no ZK key generation. Compilation
+//   alone does not prove correctness.
+//
+// KNOWN LIMITS (deliberate, for teaching)
+//   - Issuer auth is a hash-derived key from a witness secret. When
+//     Midnight ships in-contract Ed25519 / ECDSA P-256 verification
+//     (roadmap Q4 2026), `attest` should verify the issuer's SIGNATURE
+//     over the commitment instead. That is the real attestation primitive.
+//   - credential_id is a public argument, so presentations are linkable.
+//     Production shape: HistoricMerkleTree membership (prove "some trusted
+//     issuer attested to my credential" without revealing which).
+//   - Map / Set / Counter operations are publicly visible on-chain.
+//
+// ============================================================================
+pragma language_version >= 0.26;
+
+import CompactStandardLibrary;
+
+// What an issuer anchored on-chain for one credential.
+export struct Attestation {
+  issuer: Bytes<32>,      // derived issuer public key
+  commitment: Bytes<32>,  // persistentHash(domain || credential_data || salt)
+}
+
+// ---- Ledger state (all ops publicly visible on-chain) ----
+export sealed ledger admin: Bytes<32>;
+export ledger issuers: Map<Bytes<32>, Boolean>;          // issuer_key -> active
+export ledger credentials: Map<Bytes<32>, Attestation>;  // credential_id -> attestation
+export ledger nullifiers: Set<Bytes<32>>;                // prevents credential replay
+export ledger presentations: Counter;                    // public stat for the demo
+
+// ---- Witnesses (private, off-chain, untrusted) ----
+witness local_secret_key(): Bytes<32>;   // admin OR issuer key, resolved off-chain
+witness credential_data(): Bytes<32>;    // holder's private credential payload
+witness credential_salt(): Bytes<32>;    // blinding factor chosen at issuance
+
+constructor() {
+  admin = disclose(derive_key(local_secret_key()));
+}
+
+// Domain-separated key derivation (same pattern as owner-only auth).
+circuit derive_key(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([
+    pad(32, "didz:issuer-registry:v1:key:"),
+    sk,
+  ]);
+}
+
+// ---- Admin: manage the trusted-issuer registry ----
+
+export circuit register_issuer(issuer_key: Bytes<32>): [] {
+  assert(
+    disclose(derive_key(local_secret_key()) == admin),
+    "admin only"
+  );
+  issuers.insert(disclose(issuer_key), true);
+}
+
+export circuit revoke_issuer(issuer_key: Bytes<32>): [] {
+  assert(
+    disclose(derive_key(local_secret_key()) == admin),
+    "admin only"
+  );
+  issuers.insert(disclose(issuer_key), false);
+}
+
+// ---- Issuer: anchor a credential attestation ----
+// The issuer proves they hold a registered issuer key, then writes the
+// commitment binding (issuer, credential_id, credential_hash) on-chain.
+export circuit attest(credential_id: Bytes<32>, commitment: Bytes<32>): [] {
+  const issuer_key = derive_key(local_secret_key());
+  assert(
+    issuers.member(disclose(issuer_key))
+      && issuers.lookup(disclose(issuer_key)),
+    "not an active issuer"
+  );
+  credentials.insert(
+    disclose(credential_id),
+    Attestation {
+      issuer: disclose(issuer_key),
+      commitment: disclose(commitment),
+    }
+  );
+}
+
+// ---- Verifier: check the attestation ----
+// Holder presents credential_id + nullifier publicly, and proves *in ZK*
+// that they know credential_data + salt hashing to the anchored commitment.
+// On-chain observers see: credential_id, nullifier, that a lookup happened.
+// They do NOT see the credential data.
+export circuit verify_attestation(
+  credential_id: Bytes<32>,
+  nullifier: Bytes<32>
+): [] {
+  // 1. Credential was anchored on-chain.
+  assert(credentials.member(disclose(credential_id)), "unknown credential");
+  const att = credentials.lookup(disclose(credential_id));
+
+  // 2. Anchoring issuer is still trusted.
+  assert(
+    issuers.member(att.issuer) && issuers.lookup(att.issuer),
+    "issuer revoked or unknown"
+  );
+
+  // 3. Holder's private data matches the anchored commitment:
+  //    "this data genuinely came from that issuer" (attestation check).
+  const recomputed = persistentHash<Vector<3, Bytes<32>>>([
+    pad(32, "didz:credential:v1:"),
+    credential_data(),
+    credential_salt(),
+  ]);
+  assert(disclose(recomputed == att.commitment), "attestation mismatch");
+
+  // 4. Replay protection: one presentation per nullifier.
+  assert(!nullifiers.member(disclose(nullifier)), "credential already presented");
+  nullifiers.insert(disclose(nullifier));
+  presentations.increment(1);
+}

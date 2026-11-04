@@ -37,6 +37,14 @@
 `TrustedIssuerRegistry` stays public BY DESIGN: issuers want to be publicly
 discoverable and rated, that is the reasonable exception to privacy-default.
 
+**`sketches/` (Nov 4, 2026)**: `AttestationCheck_cohort2_sketch.compact` is a
+minimal teaching sketch of the cohort-2 one-issuer/one-credential/one-verifier
+shape. Compiled clean on Compact 0.36.0 (language 0.28) with `--skip-zk`;
+**not executed**, no witnesses, no tests. Not a replacement for
+`TrustedIssuerRegistry`. Note the production contracts above pin
+`<= 0.23` and were validated on compactc 0.31.1; they have not yet been
+re-validated on the 0.36 toolchain.
+
 ---
 
 ## What's In This Folder
