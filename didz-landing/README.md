@@ -10,6 +10,25 @@ dependency tree.
 The site is honest-by-design: a sticky banner on every scroll position states
 that DIDz is in active development and the DApp is not yet live.
 
+## Proposed visitor experience
+
+Lead with **Your identity. Your constellation. Your rules.** Explain what a
+visitor can do with [DIDz](../README.md#the-constellation-protocol) in one
+sentence. *Prove what matters. Authorize what you choose. Keep the rest private.*
+
+- **See How It Works** should introduce the trusted issuer, holder and verifier.
+  Show the four engines separately for readers who want the architecture.
+- **Explore Constellation** could show a clearly labeled simulation. Compare
+  showing a license with answering “Are you 18 or older?” Keep the name,
+  address, birth date and license number out of the verifier's view.
+- **Become a Pilot Partner** should lead to a dedicated inquiry. Keep early
+  access separate from developer recruitment. Offer a demonstration only
+  when visitors can actually try it.
+
+Keep the development banner visible. Describe Midnight Passport as a proposed
+sign-in option. Check the headline, navigation and artwork on a phone before
+release. This brief covers copy and interactions only.
+
 ## Commands
 
 ```bash

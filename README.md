@@ -1,10 +1,27 @@
 ![DIDzMonolith](docs/DIDzMonolith%20picture.png)
 
+# DIDz.io
+
+**Your identity. Your constellation. Your rules.**
+
+DIDz is being built on Midnight to help people and organizations prove a
+qualification, meet a requirement or authorize a specific action while
+sharing as little personal information as the decision requires.
+
+> Prove what matters. Authorize what you choose. Keep the rest private.
+
+[Explore the Constellation Protocol](#the-constellation-protocol) · [Development roadmap](ROADMAP.md) · [Website planning](didz-landing/README.md)
+
+<details>
+<summary>Original positioning and privacy goals</summary>
+
 # DIDz.io — Anonymous Digital Identity on Midnight
 
 **"Revolutionizing Identity Verification with Accuracy, Security, and Privacy"**
 
 > Your DIDz gives you full control and privacy for your personal information and data, while allowing you to prove your credentials and other attributes to anyone you wish, and only with your permission.
+
+</details>
 
 | | |
 |---|---|
@@ -23,12 +40,51 @@ Stage: TestWired (localnet) — preprod in progress. See [`ROADMAP.md`](ROADMAP.
 
 ---
 
+## The Constellation Protocol
+
+**Proposed experience.** Think of a professional license, a membership
+and permission to manage a property as three stars. You can see how they
+connect. A verifier should be able to ask one question without browsing
+the rest of your constellation.
+
+**Example for a simulation** · *Are you 18 or older?*
+
+1. A **trusted issuer** checks the source evidence and issues a credential
+   to its holder. KYCz is one potential issuer for this example.
+2. The **holder** sees who is asking, the exact age threshold, what the
+   verifier would learn and when the request expires. Declining sends no proof.
+3. The **verifier** checks that the issuer is trusted, the credential is
+   current and the proof answers this request. The intended answer is that
+   the holder meets the threshold. The verifier does not need the holder's
+   name, home address, date of birth or document number.
+
+**Why the connections matter.** Even two yes-or-no answers can be linked by
+a repeated account address or the timing of a status check. Test what two
+verifiers could infer together. A proof expiring cannot erase a fact already
+shared.
+
+**Midnight Passport** is our preferred *planned* sign-in option. The proposed
+`WalletSessionAdapter` keeps other wallets possible. Signing in, sharing a
+proof, authorizing an [agent](https://github.com/bytewizard42i/AgenticDID_io_me)
+and transferring an [asset](https://github.com/bytewizard42i/RWAz) each
+require their own decision. Signing in should request no spending permission.
+
+**What has been tested?** The [December 19 roadmap](ROADMAP.md) records
+`DIDzRegistry` and `TrustedIssuerRegistry` exercised on a local Midnight
+network. Preproduction deployment remains open in that record. The
+Constellation flow and Passport connection are proposals. Public enrollment
+is a future milestone.
+
+[Holder consent and work order example](docs/ConstellationWallet.md) · [First credential demonstration](docs/PRIVATE_PRESENTATION_PLAN_2026-12-12.md) · [Wallet integration plan](docs/PASSPORT_HOOKUP_PREP_2026-12-12.md)
+
+---
+
 ## The Problem
 
 Today's verification process is on its head. Every day, billions of people are forced to hand over many of their most sensitive personal information just to prove a single fact about themselves.
 
 - A 22-year-old shows her full driver's license, name, address, date of birth, and license number, just to buy a bottle of wine.
-- A voter reveals their entire identity and address to prove they're a citizen over 18.
+- A voter reveals their entire identity and address to prove they're a citizen who is 18 or older.
 - A hospital asks for a patient's full background just to check a single compliance question.
 - A bank photocopies your passport and stores it in a database that will eventually be breached.
 
@@ -82,7 +138,7 @@ authority. Canon:
 The **DIDz DApp System** is a privacy-preserving digital identity platform where:
 
 - A liquor store asks: *"Is this person old enough?"* → **Yes.** No name, no birthday, no address.
-- An election poll asks: *"Is this person a legal citizen, over 18, and not a felon?"* → **Yes.** Three facts confirmed. Zero data exposed.
+- An election poll asks: *"Is this person a legal citizen, 18 or older, and not a felon?"* → **Yes.** Three facts confirmed. Zero data exposed.
 - A hospital asks: *"Has this person passed a background check?"* → **Yes.** No records, no paperwork, no liability.
 
 The answer is **mathematically guaranteed to be correct**, not "probably correct," not "we checked a database." Cryptographically, provably, irrevocably correct via zero-knowledge proofs.
@@ -191,7 +247,7 @@ DIDz organizes credentials in a folderized smart contract structure:
 
 ### For Individuals
 - **You own your identity.** Not Facebook. Not Google. Not your government. You.
-- **You choose what to reveal.** Prove you're over 21 without showing your birthday.
+- **You choose what to reveal.** Prove you're 18 or older without showing your birthday.
 - **Your data can't be breached** because it isn't stored anywhere except your own encrypted private state.
 
 ### For Businesses
