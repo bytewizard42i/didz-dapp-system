@@ -79,6 +79,12 @@ is a future milestone.
 
 ---
 
+## Mapping identity claims
+
+**Proposed adapter rule** · A partner may send the presenter and the subject as two strings. A parent presenting a child's record makes the difference clear. Map each reference by its documented field or position for that partner version. Keep the issuer separate, too.
+
+If the roles are ambiguous, stop before linking identities or preparing a presentation. Test with different people in each role. Verify the right to present and ask for consent independently of the field mapping.
+
 ## The Problem
 
 Today's verification process is on its head. Every day, billions of people are forced to hand over many of their most sensitive personal information just to prove a single fact about themselves.
